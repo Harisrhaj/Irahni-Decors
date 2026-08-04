@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Irahni Decors — Admin Portal</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" type="image/png" href="../images/logo.png">
+  
+  <!-- Check authorization before rendering dashboard -->
+  <script>
+    if (!sessionStorage.getItem('irahni_user')) {
+      window.location.href = 'login.html';
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Main Admin Dashboard Container -->
+  <div id="dashboard" class="dashboard-container">
+    
+    <!-- Top Admin Bar -->
+    <header class="admin-header">
+      <div class="header-left">
+        <img src="../images/logo.png" alt="Logo" width="32" height="32">
+        <span class="admin-title">IRAHNI DECORS — ADMIN PORTAL</span>
+      </div>
+      <div class="header-right">
+        <span id="user-display" style="font-size: 0.875rem; color: var(--text-secondary); font-family: var(--font-mono);"></span>
+        <a href="../index.html" class="btn-link">← Storefront</a>
+        <button id="btn-logout" class="btn btn-sm btn-outline">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="admin-main">
+      <div class="admin-grid">
+        
+        <!-- Left: Form Controls and Subsections -->
+        <section class="form-section">
+          
+          <!-- Add / Edit Product Form Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 id="form-title">Add New Product</h3>
+              <button id="btn-cancel-edit" class="btn btn-sm btn-text" hidden>Cancel Edit</button>
+            </div>
+
+            <form id="product-form" class="product-form">
+              <input type="hidden" id="product-id">
+
+              <div class="form-group">
+                <label for="prod-name">Product Name *</label>
+                <input type="text" id="prod-name" placeholder="e.g. The Spitfire Aero 1944" required>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prod-category">Product Category *</label>
+                  <select id="prod-category" style="width: 100%; padding: 0.75rem 1rem; background: var(--bg-main); border: 1px solid var(--color-border); border-radius: 10px; color: var(--text-primary); font-family: var(--font-body); font-size: 0.9375rem;" required>
+                    <option value="" disabled selected>Select category...</option>
+                    <option value="propeller">Aircraft Propeller</option>
+                    <option value="lamp">Handmade Lamp</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="prod-price">Price ($ USD) *</label>
+                  <input type="number" id="prod-price" placeholder="2850" min="0" step="1" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-sizes">Sizes (comma-separated list) *</label>
+                <input type="text" id="prod-sizes" placeholder="e.g. 3 Feet, 4 Feet, 5 Feet or Small, Medium, Large" required>
+                <small id="prod-sizes-hint" style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.25rem; display: block;"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-badge">Badge / Edition</label>
+                <input type="text" id="prod-badge" placeholder="e.g. Edition 1 of 12">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-image">Image URL</label>
+                <input type="url" id="prod-image" placeholder="https://example.com/image.jpg">
+              </div>
+
+              <div class="form-group">
+                <label for="prod-image-file">Or Upload Image File</label>
+                <input type="file" id="prod-image-file" accept="image/*" style="padding: 0.5rem 0; background: transparent; border: none;">
+                <div id="image-preview-container" class="image-preview-container" hidden>
+                  <img id="image-preview" src="" alt="Preview">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-desc">Product Description *</label>
+                <textarea id="prod-desc" rows="3" placeholder="Describe the authentic components and light throw specifications..." required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-specs">Product Specifications (multiline details)</label>
+                <textarea id="prod-specs" rows="3" placeholder="e.g.&#10;Material: Polished Duralumin&#10;Lighting: Warm 2700K LED&#10;Base: Smoked Oak Base"></textarea>
+              </div>
+
+              <div class="form-row" style="margin-bottom: 1.5rem;">
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" id="prod-featured" style="width: auto; margin: 0; cursor: pointer;">
+                  <label for="prod-featured" style="margin-bottom: 0; cursor: pointer;">Feature Product</label>
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" id="prod-hidden" style="width: auto; margin: 0; cursor: pointer;">
+                  <label for="prod-hidden" style="margin-bottom: 0; cursor: pointer;">Hide Product</label>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-submit-form" class="btn btn-primary btn-block">
+                Add Product to Inventory
+              </button>
+            </form>
+          </div>
+
+          <!-- Partner Management Panel (Admin Only) -->
+          <div id="partner-section" class="panel" style="margin-top: 2rem;" hidden>
+            <div class="panel-header">
+              <h3>Partner Management</h3>
+            </div>
+            <form id="partner-form">
+              <div class="form-group">
+                <label for="partner-username">Partner Username *</label>
+                <input type="text" id="partner-username" placeholder="e.g. partner1" required autocomplete="username">
+              </div>
+              <div class="form-group">
+                <label for="partner-password">Partner Password *</label>
+                <input type="password" id="partner-password" placeholder="e.g. pass123" required autocomplete="new-password">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Invite Partner</button>
+            </form>
+            
+            <div style="margin-top: 1.5rem;">
+              <h4 style="font-size: 0.875rem; margin-bottom: 0.75rem; color: var(--text-secondary);">Active Partners</h4>
+              <div id="partner-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="loading-state" style="padding: 1rem 0;">Loading partners...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Website Settings Panel (Admin Only) -->
+          <div id="settings-section" class="panel" style="margin-top: 2rem;" hidden>
+            <div class="panel-header">
+              <h3>Website Settings</h3>
+            </div>
+            <form id="settings-form">
+              <div class="form-group">
+                <label for="setting-storename">Storefront Name</label>
+                <input type="text" id="setting-storename" value="Irahni Decors" required>
+              </div>
+              <div class="form-group" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                <input type="checkbox" id="setting-maintenance" style="width: auto; margin: 0; cursor: pointer;">
+                <label for="setting-maintenance" style="margin-bottom: 0; cursor: pointer;">Maintenance Mode</label>
+              </div>
+              <button type="submit" id="btn-submit-settings" class="btn btn-outline btn-block">Save Settings</button>
+            </form>
+          </div>
+
+        </section>
+
+        <!-- Right: Real-time Products List -->
+        <section class="list-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Live Inventory Catalog</h3>
+              <span id="product-count" class="badge-count">0 items</span>
+            </div>
+
+            <div id="admin-product-list" class="admin-product-list">
+              <div class="loading-state">Loading inventory from Firestore...</div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin JS Module -->
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
